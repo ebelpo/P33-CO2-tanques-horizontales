@@ -1,0 +1,18 @@
+{
+  "fecha": "2026-11-15",
+  "nota": "Línea base antes de modificar cryoevap/. No regenerar sin aprobación.",
+  "horizontal_LN2": {
+    "BOG_g_h": 45.93767000530804,
+    "B_L_g_h": 46.150461721624325,
+    "BOR_pct_dia": 14.358989181823208,
+    "T_techo_K": 85.56252234817684,
+    "Tv_avg_K": 79.25342238130101
+  },
+  "vertical_LN2": {
+    "BOG_g_h": 17.023770597719295,
+    "B_L_g_h": 17.037352626129195,
+    "BOR_pct_dia": 26.993882005234447,
+    "T_techo_K": 79.9697096646512,
+    "Tv_avg_K": 78.89231509237068
+  }
+}

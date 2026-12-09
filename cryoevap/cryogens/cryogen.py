@@ -8,6 +8,26 @@ from scipy.integrate import simpson
 import numpy as np
 
 
+# --- P33 (inicio): constantes y detección de CO2 por su CAS, para el control de presión de F1 ---
+# Margen sobre el punto triple del CO2 (criterio F1 del proyecto P33: P >= p_triple + 0,5 bar)
+MARGEN_PUNTO_TRIPLE = 0.5e5  # Pa, criterio F1 del proyecto P33 (P >= p_triple + 0,5 bar)
+
+# Número CAS del CO2; identifica al fluido sin importar el alias ("CO2", "CarbonDioxide", "R744")
+CAS_CO2 = "124-38-9"
+
+
+def _es_co2(nombre):
+    """True si `nombre` es CO2 según CoolProp (compara el CAS).
+    Si CoolProp no reconoce el nombre (p. ej. "EmptyCryogen") devuelve False."""
+    # Se quita el prefijo de backend ("HEOS::CO2" -> "CO2") antes de consultar el CAS.
+    nombre = str(nombre).split("::")[-1]
+    try:
+        return CP.get_fluid_param_string(nombre, "CAS") == CAS_CO2
+    except Exception:
+        return False
+# --- P33 (fin) ---
+
+
 class Cryogen:
     """ Class which contains a cryogen thermodynamic
     and thermophysical properties """
@@ -65,6 +85,36 @@ class Cryogen:
 
 
         fluid = self.name
+
+        # --- P33 (inicio): CO2 solo entre p_triple + 0,5 bar y p_crítica; bajo p_triple se forma hielo seco ---
+        # Mezclas con CO2 ("&"): el control de punto triple solo existe para CO2 puro.
+        if "&" in fluid and any(_es_co2(c) for c in fluid.split("&")):
+            raise ValueError(
+                f"Fluido {fluid!r}: el control de punto triple solo está implementado "
+                f"para CO2 puro, no para mezclas que contienen CO2."
+            )
+
+        # Control de rango para CO2 (F1): se valida ANTES de usar p en CoolProp.
+        if _es_co2(fluid):
+            # Bajo el punto triple no existe líquido estable: se forma CO2 sólido (hielo seco).
+            p_tr = CP.PropsSI("ptriple", fluid)
+            if p < p_tr + MARGEN_PUNTO_TRIPLE:
+                raise ValueError(
+                    f"P = {p/1e5:.3f} bar(a) es demasiado baja para CO2: "
+                    f"p_triple = {p_tr/1e5:.3f} bar(a); mínimo permitido = "
+                    f"{(p_tr + MARGEN_PUNTO_TRIPLE)/1e5:.3f} bar(a) (p_triple + "
+                    f"{MARGEN_PUNTO_TRIPLE/1e5:.1f} bar). Bajo el punto triple no hay "
+                    f"líquido estable: se forma CO2 sólido (hielo seco)."
+                )
+            # Sobre la presión crítica no hay interfase líquido-vapor.
+            p_c = CP.PropsSI("pcrit", fluid)
+            if p >= p_c:
+                raise ValueError(
+                    f"P = {p/1e5:.3f} bar(a) >= presión crítica del CO2 "
+                    f"({p_c/1e5:.3f} bar(a)): no hay interfase líquido-vapor "
+                    f"ni evaporación isobárica."
+                )
+        # --- P33 (fin) ---
 
         self.P = p # Pressure / Pa
         self.T_sat = CP.PropsSI('T','P',p,'Q',1,fluid) # Saturation temperature / K

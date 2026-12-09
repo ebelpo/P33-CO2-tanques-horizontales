@@ -21,6 +21,17 @@ from scipy.optimize import root_scalar
 # Plotting routines
 from . import plots
 
+# --- P33 (inicio): constantes de la validación de geometría y volumen (F2b) ---
+# Tolerancia relativa de consistencia entre V dado y el volumen geométrico del
+# tanque horizontal: 1e-3 admite V redondeado a ~4 cifras significativas (redondear a
+# 3 cifras puede dar hasta 5e-3 de error; p. ej. 0,0190385 -> 0,0190 es 2e-3 y se
+# rechaza) y detecta errores reales de geometría (d_i, L o head_type inconsistentes).
+RTOL_VOLUMEN = 1e-3
+
+GEOMETRIAS_VALIDAS = ("cylindrical", "spherical", "horizontal")
+# --- P33 (fin) ---
+
+
 class Tank:
     """ Class to be used as a container for the
     evaporation of pure cryogens"""
@@ -37,6 +48,19 @@ class Tank:
         self.Geo_v = vapour_geometry
         self.Geo_l = liquid_geometry
         self.head_type = head_type # new attribute
+
+        # --- P33 (inicio): rechaza geometrías desconocidas (p. ej. LF pasado por posición) (F2b) ---
+        # Validación de geometrías: Tank(d_i, d_o, V, LF) posicional metería LF en
+        # vapour_geometry, así que se detecta aquí.
+        for _nombre, _geo in (("vapour_geometry", vapour_geometry),
+                              ("liquid_geometry", liquid_geometry)):
+            if _geo not in GEOMETRIAS_VALIDAS:
+                raise ValueError(
+                    f"{_nombre}={_geo!r} no es válido; debe ser uno de {GEOMETRIAS_VALIDAS}. "
+                    f"Pasa LF con nombre (LF=...): Tank(d_i, d_o, V, LF) posicional "
+                    f"asigna LF a vapour_geometry."
+                )
+        # --- P33 (fin) ---
 
 #Nuevos cambios (Fabián)
         if self.Geo_l == "cylindrical":
@@ -61,6 +85,40 @@ class Tank:
         elif self.Geo_l == 'horizontal':
             self.l   = d_i  # [m] Tank diameter
             self.L   = L    # [m] Tank length
+
+            # --- P33 (inicio): valida L, d_i, d_o y que V coincida con el volumen geométrico (F2b) ---
+            # Validar L y la consistencia de V con la geometría (F2b).
+            try:
+                L = float(L)
+            except (TypeError, ValueError):
+                raise ValueError(f"Tanque horizontal: L debe ser un número > 0 (recibido L={L!r}).")
+            self.L = L
+            if not np.isfinite(L) or L <= 0:
+                raise ValueError(f"Tanque horizontal: L debe ser un número > 0 (recibido L={L!r}).")
+            # Diámetros: d_i > 0 finito y pared de espesor no negativo (d_o >= d_i).
+            if not np.isfinite(d_i) or d_i <= 0:
+                raise ValueError(f"Tanque horizontal: d_i debe ser finito y > 0 (recibido d_i={d_i!r}).")
+            if not np.isfinite(d_o) or d_o < d_i:
+                raise ValueError(f"Tanque horizontal: d_o debe ser finito y >= d_i (recibido d_o={d_o!r}, d_i={d_i!r}).")
+            # V debe ser finito y > 0 (un NaN haría falsa cualquier comparación).
+            if not np.isfinite(V) or V <= 0:
+                raise ValueError(f"Tanque horizontal: V debe ser finito y > 0 (recibido V={V!r}).")
+            # Volumen geométrico: cilindro V_c = pi*d_i^2*L/4; las dos tapas semiesféricas
+            # suman una esfera V_s = pi*d_i^3/6 (coherente con calculate_z_height).
+            # Con head_type=None no se calcula: cae en el ValueError existente más abajo.
+            if self.head_type in ("flat", "hemispherical"):
+                V_esperado = np.pi * d_i**2 * L / 4
+                if self.head_type == "hemispherical":
+                    V_esperado += np.pi * d_i**3 / 6
+                if not (abs(V - V_esperado) <= RTOL_VOLUMEN * V_esperado):
+                    raise ValueError(
+                        f"V = {V:.6g} m^3 no es consistente con la geometría: "
+                        f"V esperado = {V_esperado:.6g} m^3 (d_i = {d_i} m, L = {L} m, "
+                        f"head_type = {self.head_type!r}; tolerancia relativa {RTOL_VOLUMEN}). "
+                        f"Usa herramientas.crear_tanque_horizontal para construir el tanque."
+                    )
+            # --- P33 (fin) ---
+
             self.z   = self._z_L()
 
             #Cambio (Fabián)

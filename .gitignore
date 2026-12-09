@@ -1,0 +1,11 @@
+__pycache__/
+*.egg-info/
+.ipynb_checkpoints/
+.pytest_cache/
+resultados/
+.vscode/
+material_curso/
+# Figuras que generan los scripts y no aparecen en los documentos
+figs/*.pdf
+figs/p1_*.png
+figs/malla_*.png
