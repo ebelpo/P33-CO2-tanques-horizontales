@@ -4,7 +4,7 @@ Métodos numéricos
 
 1. Código de partida
 
-No se programó el modelo desde cero. Se utilizó CryoEvap (Huerta y Vesovic, 2025) que simula la evaporación isobárica de líquidos criogénicos en tanques. Se trabajó sobre la rama HorizontalTank del repositorio que ya traía la geometría horizontal. La versión de partida sin modificar es:
+No se programó el modelo desde cero ya que se utilizó CryoEvap (Huerta y Vesovic, 2025) que simula la evaporación isobárica de líquidos criogénicos en tanques. Se trabajó sobre la rama HorizontalTank del repositorio que ya traía la geometría horizontal. La versión de partida sin modificar es:
 
 Huerta, F., y colaboradores (2026). *CryoEvap*, rama HorizontalTank, commit `f3c6380d68033f4681d09d9a65916c133c711095` (21 de agosto de 2026) [software]. GitHub. https://github.com/felipehuerta17/CryoEvap/tree/HorizontalTank
 
@@ -48,9 +48,9 @@ El BOG se calcula al final con la solución guardada, en cada instante se recons
 
 3. La geometría horizontal y lo que se agregó:
 
-La geometría horizontal ya venía en la rama. Numéricamente cambia respecto del tanque vertical la altura $z_L$ que se obtiene con Brent en vez de despejarse, cada nodo tiene su propia área $A(z)$, su velocidad $v_0A_T/A(z)$ y su área de pared por volumen $a_w(z)$, además aparece el término geométrico $`\alpha\,(A'/A)\,\partial T/\partial z`$, discretizado con la misma diferencia de nodos aguas arriba, y los promedios se ponderan por $A(z)$. .
+La geometría horizontal ya venía en la rama. Numéricamente cambia respecto del tanque vertical la altura $z_L$, que se obtiene con Brent en vez de despejarse, cada nodo tiene su propia área $A(z)$, su velocidad $v_0A_T/A(z)$ y su área de pared por volumen $a_w(z)$, además aparece el término geométrico $`\alpha\,(A'/A)\,\partial T/\partial z`$, discretizado con la misma diferencia de nodos aguas arriba, y los promedios se ponderan por $A(z)$. .
 
-Se agregaron dos validaciones. La primera detiene el cálculo si la presión queda bajo 0,5 bar o llega a la presión crítica del CO2 (cerca del punto triple CoolProp puede fallar y sobre el crítico no hay líquido). La segunda rechaza el volumen si no calza con $d_i$ y $L$ (tolerancia de 0,1 %). No se cambió ningun método numéricos de CryoEvap .
+Se agregaron dos validaciones para asegurarse que los resultados del código estuvieran en el rango de operación con sentido físico. La primera detiene el cálculo si la presión queda bajo 0,5 bar o llega a la presión crítica del CO2 (cerca del punto triple CoolProp puede fallar y sobre el crítico no hay líquido). La segunda rechaza el volumen si no calza con $d_i$ y $L$ (tolerancia de 0,1 %). No se cambió ningun método numéricos de CryoEvap .
 
 4. Estabilidad y precisión
 
