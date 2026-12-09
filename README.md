@@ -1,8 +1,9 @@
 # P33: Evaporación isobárica de CO2 en tanques cilíndricos horizontales
 
-Emilio Valdivia Belmonte-pool.
+Emilio Valdivia Belmonte-pool
+Ramo: IIQ3843-1.
 
-El proyecto calcula cuánto CO2 líquido se evapora (BOG) en un tanque cilíndrico horizontal de barco que se mantiene a presión constante, y lo compara con el mismo cilindro puesto en vertical.
+El proyecto busca calcular cuánto CO2 líquido se evapora (BOG) en un tanque cilíndrico horizontal de barco que se mantiene a presión constante, y lo compara con el mismo cilindro puesto en vertical.
 
 ![Figura principal: BOR y perfil del vapor, tanque horizontal frente a vertical](figs/F3_horiz_vert.png)
 
@@ -10,9 +11,9 @@ El proyecto calcula cuánto CO2 líquido se evapora (BOG) en un tanque cilíndri
 
 1. Tecnología e impacto en la transición energética:
 
-Capturar CO2 en industrias difíciles de descarbonizar tales como el cemento y/o el acero solo sirve si ese CO2 llega a un almacenamiento geológico o a una planta que lo utilice. Cuando el destino está lejos o los volúmenes todavía son bajos, el barco es más flexible que un ducto (Al Baroudi et al., 2021). El primer proyecto comercial de este tipo es Northern Lights, en Noruega. Su barco Northern Pioneer lleva 7500 m3 de CO2 líquido en dos tanques cilíndricos presurizados, a un máximo de 19 bar y un mínimo de −35 °C (Northern Lights, 2021; The Maritime Executive, 2024).
+Capturar CO2 en industrias difíciles de descarbonizar tales como el cemento y/o el acero solo sirve si ese CO2 llega a un almacenamiento geológico o a una planta que lo utilice. Cuando el destino está lejos o los volúmenes todavía son bajos, el barco es más flexible que un ducto (Al Baroudi et al., 2021). Ya existe un proyecto comercial de este tipo "Northern Lights", en Noruega. Su barco Northern Pioneer lleva 7500 m3 de CO2 líquido en dos tanques cilíndricos presurizados, a un máximo de 19 bar y un mínimo de −35 °C (Northern Lights, 2021; The Maritime Executive, 2024).
 
-El gran problema es que, aunque estén aislados, a esos tanques les entra calor debido a la gran diferencia de temperatura entre exterior e interior y parte del CO2 se evapora. Ese gas hay que sacarlo para que la presión no suba, y después relicuarlo (lo que cuesta energía) o perderlo. La presión tampoco puede bajar mucho, porque bajo el punto triple (5,18 bar) el CO2 se congela. Para dimensionar la relicuefacción hay que saber cuánto BOG se genera y a qué temperatura sale, eso depende de cómo se calienta el vapor dentro del tanque (Huerta y Vesovic, 2019). Existen casos que estudian el fenómeno en tanques de hidrógeno líquido, y comparan cómo impacta la geometría del tanque en la evaporación (Wang y Mérida, 2024).
+El gran problema es que, aunque estén aislados, a esos tanques les entra calor debido a la gran diferencia de temperatura entre exterior e interior y parte del CO2 se evapora. Ese gas hay que sacarlo para que la presión no suba, y después relicuarlo (lo que cuesta energía) o perderlo significando que se recontamina la atmósfera y pierde sentido la captura de CO2. La presión tampoco puede bajar mucho, porque bajo el punto triple (5,18 bar) el CO2 se congela. Para dimensionar la relicuefacción hay que saber cuánto BOG se genera y a qué temperatura sale, eso depende de cómo se calienta el vapor dentro del tanque (Huerta y Vesovic, 2019). Existen casos que estudian el fenómeno en tanques de hidrógeno líquido, y comparan cómo impacta la geometría del tanque en la evaporación (Wang y Mérida, 2024).
 
 El CO2 capturado combinado con hidrógeno verde es la materia prima de los e-fuels como el e-metanol o el e-queroseno, que pueden descarbonizar la aviación y el transporte marítimo. Moeve, por ejemplo, desarrolla catalizadores para esa conversión en su proyecto SynCO2 (Moeve, s.f.). Un modelo confiable del BOG ayuda a perder menos carga y a dimensionar mejor la relicuefacción siendo menor el costo.
 
